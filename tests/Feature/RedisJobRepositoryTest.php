@@ -3,8 +3,10 @@
 namespace Laravel\Horizon\Tests\Feature;
 
 use Exception;
+use Illuminate\Contracts\Redis\Factory as RedisFactory;
 use Laravel\Horizon\Contracts\JobRepository;
 use Laravel\Horizon\JobPayload;
+use Laravel\Horizon\Repositories\RedisJobRepository;
 use Laravel\Horizon\Tests\IntegrationTest;
 use Throwable;
 
@@ -120,6 +122,14 @@ class RedisJobRepositoryTest extends IntegrationTest
 
         $this->assertSame('pending', $job->status);
         $this->assertSame('60', $job->delay);
+    }
+
+    public function test_empty_migrations_do_not_open_a_redis_pipeline()
+    {
+        $redis = $this->createMock(RedisFactory::class);
+        $redis->expects($this->never())->method('connection');
+
+        (new RedisJobRepository($redis))->migrated('redis', 'default', collect());
     }
 
     public function test_it_clears_delay_when_job_is_migrated()

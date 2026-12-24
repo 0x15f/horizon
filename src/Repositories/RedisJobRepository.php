@@ -444,6 +444,10 @@ class RedisJobRepository implements JobRepository
      */
     public function migrated($connection, $queue, Collection $payloads)
     {
+        if ($payloads->isEmpty()) {
+            return;
+        }
+
         $this->pipeline(function ($pipe) use ($payloads) {
             foreach ($payloads as $payload) {
                 $pipe->hmset(
